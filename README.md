@@ -21,6 +21,8 @@ Open it, see who's holding Secure Input, then click **Quit**.
   plus Terminal when Secure Keyboard Entry is on, each with its own Quit button.
 
 The window updates every second, and **⌘R** refreshes it right away.
+With the window focused, **Q** closes Secure Input Holder, **K** asks the holding app to quit,
+and **F** opens the Force Quit confirmation.
 
 ### Why the named app is sometimes wrong
 

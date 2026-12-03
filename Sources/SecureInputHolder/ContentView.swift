@@ -95,6 +95,7 @@ struct ContentView: View {
                     .buttonStyle(.borderedProminent)
                     .keyboardShortcut(.defaultAction)
                 Button("Force Quit…", role: .destructive) { confirmingForceQuit = true }
+                    .keyboardShortcut("f", modifiers: [])
                 Spacer()
                 lockScreenButton
             }

@@ -13,10 +13,34 @@ struct SecureInputHolderApp: App {
         }
         .windowResizability(.contentSize)
         .commands {
-            CommandGroup(after: .toolbar) {
-                Button("Refresh") { monitor.refresh() }
-                    .keyboardShortcut("r")
+            HolderCommands(monitor: monitor)
+        }
+    }
+}
+
+private struct HolderCommands: Commands {
+    let monitor: Monitor
+
+    private var quittableHolder: Holder? {
+        guard case .held(let holder) = monitor.state, !holder.isSelf, !holder.isSystemProcess else {
+            return nil
+        }
+        return holder
+    }
+
+    var body: some Commands {
+        CommandGroup(after: .toolbar) {
+            Button("Refresh") { monitor.refresh() }
+                .keyboardShortcut("r")
+            Button("Quit Holding App") {
+                if let quittableHolder { monitor.quit(quittableHolder) }
             }
+            .keyboardShortcut("k", modifiers: [])
+            .disabled(quittableHolder == nil)
+        }
+        CommandGroup(after: .appTermination) {
+            Button("Close") { NSApp.terminate(nil) }
+                .keyboardShortcut("q", modifiers: [])
         }
     }
 }
