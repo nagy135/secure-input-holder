@@ -99,18 +99,17 @@ struct ContentView: View {
                     } label: {
                         HStack(spacing: 4) {
                             Text("Quit \(holder.displayName)").lineLimit(1)
-                            Text("(K, ↩)").fixedSize()
+                            Text("(K)").fixedSize()
                         }
                     }
-                    .buttonStyle(.borderedProminent)
-                    .keyboardShortcut(.defaultAction)
                     Button("Force Quit…", role: .destructive) { confirmingForceQuit = true }
                 }
             }
             HStack {
                 if holder.focusableApp != nil {
-                    Button("Focus (F)") { monitor.focus(holder) }
-                        .keyboardShortcut("f", modifiers: [])
+                    Button("Focus (F, ↩)") { monitor.focus(holder) }
+                        .buttonStyle(.borderedProminent)
+                        .keyboardShortcut(.defaultAction)
                 }
                 lockScreenButton
             }

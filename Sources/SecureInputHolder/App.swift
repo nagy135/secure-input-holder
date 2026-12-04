@@ -29,10 +29,22 @@ private struct HolderCommands: Commands {
         return holder
     }
 
+    private var focusableHolder: Holder? {
+        guard case .held(let holder) = monitor.state, holder.focusableApp != nil else {
+            return nil
+        }
+        return holder
+    }
+
     var body: some Commands {
         CommandGroup(after: .toolbar) {
             Button("Refresh") { monitor.refresh() }
                 .keyboardShortcut("r")
+            Button("Focus Holding App") {
+                if let focusableHolder { monitor.focus(focusableHolder) }
+            }
+            .keyboardShortcut("f", modifiers: [])
+            .disabled(focusableHolder == nil)
             Button("Quit Holding App") {
                 if let quittableHolder { monitor.quit(quittableHolder) }
             }

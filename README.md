@@ -24,8 +24,8 @@ Open it, see who's holding Secure Input, then click **Quit**.
 The window refreshes when macOS reports a console security change and also checks every
 second. If the notification is unavailable, the window checks every 250 milliseconds.
 **⌘R** refreshes it right away.
-With the window focused, **Q** closes Secure Input Holder, **K** or **Return** asks the holding app
-to quit, and **F** brings the holding app to the front. Click **Force Quit…** to open its confirmation.
+With the window focused, **Q** closes Secure Input Holder, **K** asks the holding app to quit,
+and **F** or **Return** brings it to the front. Click **Force Quit…** to open its confirmation.
 
 ### Why the named app is sometimes wrong
 
