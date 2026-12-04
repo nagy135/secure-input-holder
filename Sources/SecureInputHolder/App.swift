@@ -10,6 +10,7 @@ struct SecureInputHolderApp: App {
         Window("Secure Input Holder", id: "main") {
             ContentView(monitor: monitor)
                 .onAppear { monitor.start() }
+                .onDisappear { monitor.stop() }
         }
         .windowResizability(.contentSize)
         .commands {

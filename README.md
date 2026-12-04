@@ -20,7 +20,9 @@ Open it, see who's holding Secure Input, then click **Quit**.
 - **Also running.** The window lists running password managers (Bitwarden, 1Password, KeePassXC, …),
   plus Terminal when Secure Keyboard Entry is on, each with its own Quit button.
 
-The window updates every second, and **⌘R** refreshes it right away.
+The window refreshes when macOS reports a console security change and also checks every
+second. If the notification is unavailable, the window checks every 250 milliseconds.
+**⌘R** refreshes it right away.
 With the window focused, **Q** closes Secure Input Holder, **K** asks the holding app to quit,
 and **F** opens the Force Quit confirmation.
 

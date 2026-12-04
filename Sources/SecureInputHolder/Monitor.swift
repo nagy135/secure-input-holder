@@ -1,7 +1,8 @@
 import AppKit
+import IOKit
 import Observation
 
-/// Polls the Secure Input state once a second while the window is open.
+/// Refreshes on console security changes and periodically while the window is open.
 @MainActor
 @Observable
 final class Monitor {
@@ -19,23 +20,66 @@ final class Monitor {
     var message: String?
 
     @ObservationIgnored private var timer: Timer?
+    @ObservationIgnored private var consoleNotificationPort: IONotificationPortRef?
+    @ObservationIgnored private var consoleNotification: io_object_t = 0
 
     func start() {
-        refresh()
         guard timer == nil else { return }
-        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+        let interval = observeConsoleSecurity() ? 1.0 : 0.25
+        let timer = Timer(timeInterval: interval, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.refresh() }
         }
+        RunLoop.main.add(timer, forMode: .common)
+        self.timer = timer
+        refresh()
+    }
+
+    func stop() {
+        timer?.invalidate()
+        timer = nil
+        if let port = consoleNotificationPort {
+            IOObjectRelease(consoleNotification)
+            IONotificationPortDestroy(port)
+            consoleNotificationPort = nil
+            consoleNotification = 0
+        }
+    }
+
+    private func observeConsoleSecurity() -> Bool {
+        let service = IORegistryEntryFromPath(kIOMainPortDefault, "IOService:/")
+        guard service != 0 else { return false }
+        defer { IOObjectRelease(service) }
+        guard let port = IONotificationPortCreate(kIOMainPortDefault) else { return false }
+
+        // XNU sends this private IOKit interest when it updates IOConsoleUsers.
+        // The window keeps the monitor alive until stop() destroys the port on the main queue.
+        let result = IOServiceAddInterestNotification(
+            port, service, "IOConsoleSecurityInterest",
+            { context, _, _, _ in
+                guard let context else { return }
+                MainActor.assumeIsolated {
+                    Unmanaged<Monitor>.fromOpaque(context).takeUnretainedValue().refresh()
+                }
+            },
+            Unmanaged.passUnretained(self).toOpaque(), &consoleNotification
+        )
+        guard result == KERN_SUCCESS else {
+            IONotificationPortDestroy(port)
+            return false
+        }
+        IONotificationPortSetDispatchQueue(port, .main)
+        consoleNotificationPort = port
+        return true
     }
 
     func refresh() {
         let next: State
-        if let holder = SecureInput.holder() {
-            next = .held(holder)
-        } else if SecureInput.isEnabled {
-            next = .unknownHolder
-        } else {
+        if !SecureInput.isEnabled {
             next = .off
+        } else if let holder = SecureInput.holder() {
+            next = .held(holder)
+        } else {
+            next = .unknownHolder
         }
         switch next {
         case .off: suspects = []
