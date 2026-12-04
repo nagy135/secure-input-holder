@@ -91,19 +91,29 @@ struct ContentView: View {
                 .foregroundStyle(.secondary)
         }
 
-        HStack {
+        VStack(alignment: .leading) {
             if canQuit {
-                Button("Quit \(holder.displayName)") { monitor.quit(holder) }
+                HStack {
+                    Button {
+                        monitor.quit(holder)
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text("Quit \(holder.displayName)").lineLimit(1)
+                            Text("(K, ↩)").fixedSize()
+                        }
+                    }
                     .buttonStyle(.borderedProminent)
                     .keyboardShortcut(.defaultAction)
-                Button("Force Quit…", role: .destructive) { confirmingForceQuit = true }
-                Spacer()
+                    Button("Force Quit…", role: .destructive) { confirmingForceQuit = true }
+                }
             }
-            if holder.focusableApp != nil {
-                Button("Focus") { monitor.focus(holder) }
-                    .keyboardShortcut("f", modifiers: [])
+            HStack {
+                if holder.focusableApp != nil {
+                    Button("Focus (F)") { monitor.focus(holder) }
+                        .keyboardShortcut("f", modifiers: [])
+                }
+                lockScreenButton
             }
-            lockScreenButton
         }
         .controlSize(canQuit ? .large : .regular)
         .confirmationDialog(
@@ -142,8 +152,8 @@ struct ContentView: View {
     @ViewBuilder
     private var lockScreenButton: some View {
         if let lock = SecureInput.lockScreen {
-            Button("Lock Screen", action: lock)
-                .help("Locking and unlocking the screen resets Secure Input (⌃⌘Q).")
+            Button("Lock Screen (⌃⌘Q)", action: lock)
+                .help("Locking and unlocking the screen resets Secure Input.")
         }
     }
 
