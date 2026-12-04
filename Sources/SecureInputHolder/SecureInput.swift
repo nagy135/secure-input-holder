@@ -9,7 +9,7 @@ struct Holder: Equatable {
     let processName: String
     let executablePath: String?
     let startedAt: Date?
-    /// The app to quit: the process itself, or the `.app` a helper process lives in.
+    /// The running app for the process itself or the `.app` a helper process lives in.
     let app: NSRunningApplication?
 
     var displayName: String { app?.localizedName ?? processName }
@@ -27,6 +27,13 @@ struct Holder: Equatable {
     }
 
     var isSelf: Bool { pid == ProcessInfo.processInfo.processIdentifier }
+
+    var focusableApp: NSRunningApplication? {
+        guard !isSelf, let app, !app.isTerminated, app.activationPolicy != .prohibited else {
+            return nil
+        }
+        return app
+    }
 }
 
 enum SecureInput {

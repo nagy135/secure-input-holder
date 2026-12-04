@@ -56,6 +56,8 @@ struct ContentView: View {
 
     @ViewBuilder
     private func held(_ holder: Holder) -> some View {
+        let canQuit = !holder.isSelf && !holder.isSystemProcess
+
         HStack(alignment: .top, spacing: 14) {
             Image(nsImage: icon(for: holder))
                 .resizable()
@@ -84,30 +86,33 @@ struct ContentView: View {
         if holder.isSelf {
             Text("A background app turned Secure Input on while this window was in front, so macOS named this app instead. Quit a suspect below, or lock and unlock the screen.")
                 .foregroundStyle(.secondary)
-            lockScreenButton
         } else if holder.isSystemProcess {
             Text("This is a macOS system process and should not be quit. Lock and unlock the screen instead.")
                 .foregroundStyle(.secondary)
-            lockScreenButton
-        } else {
-            HStack {
+        }
+
+        HStack {
+            if canQuit {
                 Button("Quit \(holder.displayName)") { monitor.quit(holder) }
                     .buttonStyle(.borderedProminent)
                     .keyboardShortcut(.defaultAction)
                 Button("Force Quit…", role: .destructive) { confirmingForceQuit = true }
-                    .keyboardShortcut("f", modifiers: [])
                 Spacer()
-                lockScreenButton
             }
-            .controlSize(.large)
-            .confirmationDialog(
-                "Force quit \(holder.displayName)?",
-                isPresented: $confirmingForceQuit
-            ) {
-                Button("Force Quit", role: .destructive) { monitor.forceQuit(holder) }
-            } message: {
-                Text("Unsaved changes in \(holder.displayName) will be lost.")
+            if holder.focusableApp != nil {
+                Button("Focus") { monitor.focus(holder) }
+                    .keyboardShortcut("f", modifiers: [])
             }
+            lockScreenButton
+        }
+        .controlSize(canQuit ? .large : .regular)
+        .confirmationDialog(
+            "Force quit \(holder.displayName)?",
+            isPresented: $confirmingForceQuit
+        ) {
+            Button("Force Quit", role: .destructive) { monitor.forceQuit(holder) }
+        } message: {
+            Text("Unsaved changes in \(holder.displayName) will be lost.")
         }
 
         Text("If a background app turned Secure Input on, macOS names the app that was in front at the time. Quitting that app then doesn't help.")

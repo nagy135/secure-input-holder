@@ -14,7 +14,8 @@ Open it, see who's holding Secure Input, then click **Quit**.
 
 - **Secure Input is off.** Your hotkeys should work.
 - **An app is holding Secure Input.** The window shows that app's icon, name, PID, path and
-  start time. **Quit** (like ⌘Q), **Force Quit…** and **Lock Screen** are there to release it.
+  start time. **Focus** brings the holding app to the front. **Quit** (like ⌘Q), **Force Quit…**
+  and **Lock Screen** are there to release it.
   A helper process (e.g. `Google Chrome Helper`) is resolved to the app it belongs to.
 - **Secure Input is on with no holder named.** Lock and unlock the screen.
 - **Also running.** The window lists running password managers (Bitwarden, 1Password, KeePassXC, …),
@@ -24,7 +25,7 @@ The window refreshes when macOS reports a console security change and also check
 second. If the notification is unavailable, the window checks every 250 milliseconds.
 **⌘R** refreshes it right away.
 With the window focused, **Q** closes Secure Input Holder, **K** asks the holding app to quit,
-and **F** opens the Force Quit confirmation.
+and **F** brings the holding app to the front. Click **Force Quit…** to open its confirmation.
 
 ### Why the named app is sometimes wrong
 

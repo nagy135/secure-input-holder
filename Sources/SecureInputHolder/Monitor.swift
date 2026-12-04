@@ -94,6 +94,14 @@ final class Monitor {
         }
     }
 
+    func focus(_ holder: Holder) {
+        guard let app = holder.focusableApp else { return }
+        NSApp.yieldActivation(to: app)
+        if !app.activate() {
+            message = "Could not focus \(holder.displayName)."
+        }
+    }
+
     func quit(_ holder: Holder) {
         message =
             SecureInput.quit(holder)
